@@ -1,8 +1,41 @@
 {
   "archive_audit": {
     "all_shards_max_abs_second": 0.0,
+    "global_stats": {
+      "ea_max_Ha": -3.0725154463582607,
+      "ea_min_Ha": -18.155841214734338,
+      "eb_max_Ha": -13.681462309271478,
+      "eb_min_Ha": -40.47400390505511,
+      "eb_minus_ea_max_Ha": -10.579265502293078,
+      "eb_minus_ea_min_Ha": -22.382602771697083,
+      "frac_6p_all_max": 0.9610961343815619,
+      "frac_6p_all_min": 0.7245443237077108,
+      "frac_6p_task7_max": 0.9035199868323208,
+      "frac_6p_task7_min": 0.729874708835726,
+      "n_5d_below_6s": 2048,
+      "n_samples_total": 2048,
+      "rmax100_h006_over_h00075": {
+        "coarse_task": 4,
+        "fine_task": 7,
+        "max": 2.993537985082403,
+        "median": 1.5223014673677158,
+        "min": 1.2070408637764436,
+        "n_pairs": 256,
+        "n_sign_flips": 0
+      },
+      "rmax100_max_abs_tail16_over_sum32": 0.004110552865935774,
+      "rmax60_h006_over_h00075": {
+        "coarse_task": 0,
+        "fine_task": 3,
+        "max": 2.9931528471075004,
+        "median": 1.521855536331042,
+        "min": 1.2060276423580627,
+        "n_pairs": 256,
+        "n_sign_flips": 0
+      }
+    },
     "n_shards": 8,
-    "sha256_archive_summary": "70dd9cfdfaa6726d072cd0dc484e554630e7c392cd1a470ada44c9dae47f31a1",
+    "sha256_archive_summary": "1011fe18cb8e6cc072cb30e0a84c20f6d2477ac8802ef2000ceb40310beb9db6",
     "solve_py_bytes": 1774,
     "solve_py_sha256": "86372da6d0ae4be15234517a7c068c4bcbb90cab500dcb6a1adff2f75b2b77b7",
     "task7_j192_sum_h006_to_00075": [
@@ -200,51 +233,72 @@
     }
   },
   "hydrogen_weak_bug_audit": {
-    "analytic_ratio_bug_over_exact": -0.3333333333333334,
+    "analytic_ratio_omit_over_exact": 0.3333333333333334,
+    "analytic_ratio_ps_omit_over_exact": 0.3333333333333334,
+    "conjugation_sign_sp_over_ps": -1.0,
     "dirac_Z1_2s_2p_dipole_a0": -5.196037331748021,
     "dirac_Z1_2s_2p_rel_diff_from_NR": 2.214926531186068e-05,
     "exact_H_2s_2p_dipole_a0": -5.196152422706632,
-    "exact_contact_sym_limit": -0.6123724356957945,
+    "exact_contact_ps_sym_limit": -0.6123724356957945,
+    "exact_contact_sp_sym_limit": 0.6123724356957945,
     "gaussian_width_convergence": [
       {
         "R_a0": 0.096,
         "gaussian_norm": 1.0000000000000004,
-        "ratio_bug_over_exact": -0.34482527167520527,
-        "w_exact_sym": -0.5308966219803332,
-        "w_solvepy_bug": 0.18306657190581713
+        "ratio_omit_over_exact": 0.34482527167520527,
+        "ratio_ps_omit_over_exact": 0.34482527167520527,
+        "w_exact_ps_sym": -0.5308966219803332,
+        "w_exact_sp_sym": 0.5308966219803332,
+        "w_omit_ps": -0.18306657190581713,
+        "w_solvepy_omit_sp": 0.18306657190581713
       },
       {
         "R_a0": 0.048,
         "gaussian_norm": 1.0000000000000004,
-        "ratio_bug_over_exact": -0.33921269106704255,
-        "w_exact_sym": -0.5699450848473416,
-        "w_solvepy_bug": 0.19333260599150065
+        "ratio_omit_over_exact": 0.33921269106704255,
+        "ratio_ps_omit_over_exact": 0.33921269106704255,
+        "w_exact_ps_sym": -0.5699450848473416,
+        "w_exact_sp_sym": 0.5699450848473416,
+        "w_omit_ps": -0.19333260599150065,
+        "w_solvepy_omit_sp": 0.19333260599150065
       },
       {
         "R_a0": 0.024,
         "gaussian_norm": 1.0000000000000004,
-        "ratio_bug_over_exact": -0.3363073394320249,
-        "w_exact_sym": -0.5907166879025446,
-        "w_solvepy_bug": 0.1986623576666026
+        "ratio_omit_over_exact": 0.3363073394320249,
+        "ratio_ps_omit_over_exact": 0.3363073394320249,
+        "w_exact_ps_sym": -0.5907166879025446,
+        "w_exact_sp_sym": 0.5907166879025446,
+        "w_omit_ps": -0.1986623576666026,
+        "w_solvepy_omit_sp": 0.1986623576666026
       },
       {
         "R_a0": 0.012,
         "gaussian_norm": 1.0000000000000004,
-        "ratio_bug_over_exact": -0.3348290446841961,
-        "w_exact_sym": -0.60143147134095,
-        "w_solvepy_bug": 0.20137672499210077
+        "ratio_omit_over_exact": 0.3348290446841961,
+        "ratio_ps_omit_over_exact": 0.3348290446841961,
+        "w_exact_ps_sym": -0.60143147134095,
+        "w_exact_sp_sym": 0.60143147134095,
+        "w_omit_ps": -0.20137672499210077,
+        "w_solvepy_omit_sp": 0.20137672499210077
       },
       {
         "R_a0": 0.003,
         "gaussian_norm": 1.0000000000000004,
-        "ratio_bug_over_exact": -0.3337089080545829,
-        "w_exact_sym": -0.6096157021805197,
-        "w_solvepy_bug": 0.20343419030758908
+        "ratio_omit_over_exact": 0.3337089080545829,
+        "ratio_ps_omit_over_exact": 0.3337089080545829,
+        "w_exact_ps_sym": -0.6096157021805197,
+        "w_exact_sp_sym": 0.6096157021805197,
+        "w_omit_ps": -0.20343419030758908,
+        "w_solvepy_omit_sp": 0.20343419030758908
       }
     ],
+    "omit_contact_ps_limit": -0.20412414523193154,
     "r0_h_dirichlet_grad_ratio_for_p_state": 1.0,
     "r0_h_onesided_grad_ratio_for_p_state": 1.5,
-    "solvepy_bug_contact_limit": 0.20412414523193154
+    "solvepy_line45_code": "return .5*((rho*u)@np.gradient(p,h,axis=0)-(rho*np.gradient(u,h))@p)",
+    "solvepy_line45_note": "Omitting the +-2 u_s u_p / r term alone yields ratio +1/3 (factor-of-3 underestimate, no sign flip) in either operator ordering. solve.py line 45 uses the s->p ordering u_s u_p' - u_s' u_p, opposite in overall sign to the p->s ordering u_p u_s' - u_s u_p' solely by Hermitian conjugation <s|rho gamma_5|p> = -<p|rho gamma_5|s>.",
+    "solvepy_omit_contact_sp_limit": 0.20412414523193154
   },
   "neutron_skin_and_isotopes": {
     "cancellation_summary": {
@@ -441,17 +495,59 @@
     "numeric_Kr_full_sternheimer_E_PV": 4.4432621868409825
   },
   "sternheimer_yb2_174": {
-    "E_PV_mhalf_1e11_i_ea0_minusQW_over_N": 6.944254391231016,
+    "E_PV_mhalf_1e11_i_ea0_minusQW_over_N": 8.964993869688486,
     "E_PV_radial_1e11_i_ea0_minusQW_over_N": 19.017623875657666,
     "E_PV_reduced_1e11_i_ea0_minusQW_over_N": 21.959660527916014,
+    "angular_factor_d32_p12_mhalf": 0.47140452079103173,
     "bound_sum_2p_to_10p_over_sternheimer": 0.9756029125922089,
     "continuum_and_rydberg_plus_sea_pct": 2.439708740779112,
+    "dE_6p12_6s12_cm1": 27948.80654540453,
     "frac_5p1_2": 0.151245934988018,
     "frac_6p1_2": 0.8194269418214716,
     "grid_refinement_800_to_1200_rel_diff": 7.373699132846811e-07,
     "i_nuc": 275,
+    "literature_comparison_Yb_plus": {
+      "Dzuba_Flambaum_2011_arXiv_1104_0086": {
+        "coeff_1e12_QW": 0.62,
+        "conv_171Yb_plus_N101": 6.262,
+        "conv_171Yb_plus_err": 2.0200000000000005,
+        "conv_174Yb_plus_N104": 6.448,
+        "conv_174Yb_plus_err": 2.0800000000000005,
+        "err_1e12_QW": 0.2,
+        "pull_vs_171_sigma": 1.338115777073508,
+        "pull_vs_174_sigma": 1.2100932065810026,
+        "rel_diff_this_vs_171_pct": 43.16502506688737,
+        "rel_diff_this_vs_174_pct": 39.03526472841944
+      },
+      "Mani_2012_arXiv_1211_0335": {
+        "DF": 7.002,
+        "PRCC": 7.626,
+        "isotope": "171Yb+ (N=101)",
+        "rel_diff_this_vs_DF_pct": 28.03475963565391,
+        "rel_diff_this_vs_PRCC_pct": 17.55827261589937
+      },
+      "Sahoo_Das_2011_arXiv_1107_1288": {
+        "CCSD": 8.5126,
+        "CCSD_T": 8.4702,
+        "DF": 6.5311,
+        "DF_core": 0.6441,
+        "DF_vir": 5.887,
+        "isotope": "171Yb+ (N=101)",
+        "lo_CCSDvT": 8.4704,
+        "rel_diff_this_vs_CCSD_T_pct": 5.841584256434159,
+        "rel_diff_this_vs_DF_pct": 37.266216559055685
+      },
+      "nuclear_size_offset_171_vs_174_pct_approx": 0.1,
+      "this_work_5p1_2_mhalf": 1.3559188799828845,
+      "this_work_6p1_2_mhalf": 7.346157510087076,
+      "this_work_YbII_174_mhalf": 8.964993869688486,
+      "units": "10^-11 i |e| a_0 (-Q_W / N)"
+    },
     "outer_ode_max_rel_residual": 4.78367641492998e-06,
     "radial_amplitude_GF_QW_unit": 232.71425278538916,
+    "reduced_E1_5d32_6p12_a0": 3.2177266603137022,
+    "reduced_E1_6s12_6p12_a0": 3.0179691340135615,
+    "reduced_to_mhalf_3j_abs": 0.4082482904638631,
     "sum_over_states_2p_to_10p": [
       {
         "E_Ha": -362.38509646060766,

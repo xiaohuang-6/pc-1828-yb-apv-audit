@@ -1,19 +1,23 @@
 # PC-1828 verification output (PYTHONDONTWRITEBYTECODE=1, OMP_NUM_THREADS=1)
-$ bash submission/verify.sh
-{"byte_identical_repro": true, "claim": "partial result", "failures": [], "mode": "full-recompute", "n_failures": 0, "problem": "PC-001828", "results_sha256": "984e47a898930ad8202c87d62b6a943ccc6f2d27a9dcfa29271e052dcac0b3ef", "status": "PASS"}
+$ PYTHONDONTWRITEBYTECODE=1 bash submission/verify.sh
+{"archive_summary_byte_identical_repro": true, "archive_summary_sha256": "1011fe18cb8e6cc072cb30e0a84c20f6d2477ac8802ef2000ceb40310beb9db6", "byte_identical_repro": true, "claim": "partial result", "failures": [], "mode": "full-recompute", "n_failures": 0, "problem": "PC-001828", "results_sha256": "135401b4f540b97d5270499dcf7d3dda067636945e8b4a74e3755a6729941cdc", "status": "PASS"}
 
-$ bash submission/verify.sh  # run 2 (byte-identical check)
-{"byte_identical_repro": true, "claim": "partial result", "failures": [], "mode": "full-recompute", "n_failures": 0, "problem": "PC-001828", "results_sha256": "984e47a898930ad8202c87d62b6a943ccc6f2d27a9dcfa29271e052dcac0b3ef", "status": "PASS"}
+$ PYTHONDONTWRITEBYTECODE=1 bash submission/verify.sh  # run 2 (byte-identical check)
+{"archive_summary_byte_identical_repro": true, "archive_summary_sha256": "1011fe18cb8e6cc072cb30e0a84c20f6d2477ac8802ef2000ceb40310beb9db6", "byte_identical_repro": true, "claim": "partial result", "failures": [], "mode": "full-recompute", "n_failures": 0, "problem": "PC-001828", "results_sha256": "135401b4f540b97d5270499dcf7d3dda067636945e8b4a74e3755a6729941cdc", "status": "PASS"}
 
 $ diff -u run1 run2 -> identical (exit 0)
 
-$ bash submission/verify.sh --tamper
+$ PYTHONDONTWRITEBYTECODE=1 bash submission/verify.sh --tamper
 TAMPER PASS [dirac_coulomb_Z70_1s_energy]: rc=1 failures=['Dirac-Coulomb Z=70 n=1 k=-1 rel_err=1.00e-06 >= 1e-11']
-TAMPER PASS [weak_operator_bug_ratio]: rc=1 failures=['analytic weak bug ratio != -1/3: -1.0']
+TAMPER PASS [weak_operator_omit_ratio_wrong]: rc=1 failures=['analytic weak omission ratio != +1/3: 1.0']
+TAMPER PASS [weak_operator_sign_flip_regression]: rc=1 failures=['analytic weak omission ratio != +1/3: -0.3333333333333333']
+TAMPER PASS [mhalf_old_sqrt2_15_regression]: rc=1 failures=['E_PV m=1/2 inconsistent with radial * sqrt(2)/3', 'E_PV m=1/2 inconsistent with reduced / sqrt(6)', 'E_PV m=1/2 out of expected [8.0, 10.0] range: 6.944254391231016']
+TAMPER PASS [mhalf_angular_factor_sqrt2_15]: rc=1 failures=['angular factor <d3/2,1/2|cos(theta)|p1/2,1/2> != sqrt(2)/3: 0.3651483716701107']
 TAMPER PASS [sternheimer_wronskian_spread]: rc=1 failures=['Sternheimer Wronskian spread=1.00e-09']
 TAMPER PASS [uehling_vp_sign_flip]: rc=1 failures=['Uehling E_PV shift out of physical [0.4, 0.9]% range: -0.6259']
 TAMPER PASS [fermi_174Yb_rms_error]: rc=1 failures=['174Yb rms_rel_err=1.00e-05 >= 1e-9']
 TAMPER PASS [yb2_5d_level_ordering]: rc=1 failures=['Yb II energy level ordering wrong']
 TAMPER PASS [isotope_ratio_non_cancellation]: rc=1 failures=['ratio 176/174 failed to cancel atomic uncertainty: 0.50000%']
-TAMPER PASS [archive_summary_sha256_mismatch]: rc=1 failures=['archive_audit_summary.json SHA-256 mismatch']
-ALL 8 TAMPER TESTS REJECTED AS EXPECTED.
+TAMPER PASS [archive_summary_sha256_mismatch]: rc=1 failures=['archive_audit_summary.json SHA-256 mismatch', 'submission/archive/solve.py digest mismatch']
+TAMPER PASS [archive_shard_byte_tamper]: rc=1 failures=['submission/archive/results_0.json SHA-256 mismatch']
+ALL 12 TAMPER TESTS REJECTED AS EXPECTED.

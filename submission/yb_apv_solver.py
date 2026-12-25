@@ -4,7 +4,8 @@
 Upgrades the archive non-relativistic screened-Schrodinger toy model (solve.py, shared wrapper
 with PC-4911 Cs) to:
   1. Exact analytic Z=1 Hydrogen 1s-2p-2s benchmarks and explicit audit of solve.py's
-     missing -2 u_s u_p / r contact-operator term and one-sided r_0=h gradient error.
+     omitted +2 u_s u_p / r contact-operator term (ratio +1/3 in the same operator ordering,
+     with no sign flip) and one-sided r_0=h gradient error (+50% for u_p ~ r^2).
   2. Exact logarithmic-grid RK4 radial Dirac-Coulomb solver verified against the analytical
      Sommerfeld formula for Z=1 and Z=70 (1s_{1/2}, 2s_{1/2}, 2p_{1/2}).
   3. Two-parameter Fermi (2pF) finite nuclear charge distribution and electrostatic potential
@@ -15,7 +16,7 @@ with PC-4911 Cs) to:
      Yb II (Z_c=2, 6s_{1/2}, 5d_{3/2}, 6p_{1/2}, 6p_{3/2}) and Yb I (Z_c=1, effective comparison).
   6. Exact O(N) Dirac-Sternheimer radial Green's function solver (zero basis truncation error;
      includes bound states, positive-energy continuum, and negative-energy Dirac sea) compared
-     against auto-bracketed explicit bound-state sum-over-states (n_p = 2..14) and verified by
+     against auto-bracketed explicit bound-state sum-over-states (n_p = 2..10) and verified by
      Wronskian constancy and differential residual.
   7. Exact relativistic enhancement factor K_r (comparing Z=70 Dirac to the alpha->alpha/100
      non-relativistic limit on the identical GSZ potential and Fermi nucleus) and analytic
@@ -599,20 +600,31 @@ def sternheimer_weak(r_h, V_h, dt, N, kappa_p, E_s, P_s, Q_s, rho_3d_h, mode="fe
 
 
 def hydrogen_weak_bug_audit():
-    """Exact analytic Z=1 Hydrogen 1s-2p-2s check + solve.py weak(u) bug quantification."""
-    # Analytic R_1s(r) = 2 exp(-r), R_2p(r) = r exp(-r/2) / (2 sqrt(6))
-    # True radial contact limit: lim_{r->0} (u_2p u_1s' - u_1s u_2p' - 2 u_1s u_2p / r)/r^2
-    # = -3 R_1s(0) R_2p'(0) = -sqrt(6)/2; with 0.5 symmetrization: -sqrt(6)/4.
-    exact_contact_sym = -math.sqrt(6.0) / 4.0
-    bug_contact = 1.0 / (2.0 * math.sqrt(6.0))
+    """Exact analytic Z=1 Hydrogen 1s-2p-2s check + solve.py weak(u) omission audit.
+
+    In the s->p ordering <s_{1/2}|rho gamma_5|p_{1/2}>/i -> (alpha/2)(u_s u_p' - u_p u_s' + 2 u_s u_p/r),
+    R_1s(r) = 2 exp(-r) and R_2p(r) = r exp(-r/2)/(2 sqrt(6)) give exact contact limit +sqrt(6)/4.
+    solve.py line 45 computes 0.5*(u_s u_p' - u_s' u_p), omitting +2 u_s u_p/r, which yields
+    +sqrt(6)/12: ratio +1/3 (factor-of-3 underestimate, NO sign flip).
+    Equivalently, in the p->s ordering <p_{1/2}|rho gamma_5|s_{1/2}>/i -> (alpha/2)(u_p u_s' - u_s u_p' - 2 u_s u_p/r),
+    the exact limit is -sqrt(6)/4 and omitting -2 u_s u_p/r gives -sqrt(6)/12: again ratio +1/3.
+    The relative minus sign between the two orderings is solely the Hermitian conjugation
+    <s|rho gamma_5|p> = -<p|rho gamma_5|s>, not caused by omitting the 2 u_s u_p / r term.
+    """
+    exact_contact_sp_sym = math.sqrt(6.0) / 4.0
+    omit_contact_sp = 1.0 / (2.0 * math.sqrt(6.0))
+    exact_contact_ps_sym = -exact_contact_sp_sym
+    omit_contact_ps = -omit_contact_sp
     rows = []
     for R in [0.096, 0.048, 0.024, 0.012, 0.003]:
         # Integrate 4 pi r^2 rho_R(r) * [w(r) / r^2] dr on fine uniform grid inside [0, 12 R]
         nr = 1200
         rmax = 12.0 * R
         dr = rmax / nr
-        i_ex = 0.0
-        i_bug = 0.0
+        i_ex_sp = 0.0
+        i_omit_sp = 0.0
+        i_ex_ps = 0.0
+        i_omit_ps = 0.0
         norm = 0.0
         inv_r2 = 1.0 / (R * R)
         pref = 4.0 / (math.sqrt(math.pi) * (R ** 3))
@@ -629,19 +641,28 @@ def hydrogen_weak_bug_audit():
             # Density weight 4 pi r^2 rho_R(r)
             wt = pref * r * r * math.exp(-r * r * inv_r2)
             norm += w * wt
-            w_ex_red = 0.5 * (u2 * du1 - u1 * du2 - 2.0 * u1 * u2 / r) / (r * r)
-            w_bug_red = 0.5 * (u1 * du2 - du1 * u2) / (r * r)
-            i_ex += w * wt * w_ex_red
-            i_bug += w * wt * w_bug_red
+            w_ex_sp_red = 0.5 * (u1 * du2 - u2 * du1 + 2.0 * u1 * u2 / r) / (r * r)
+            w_omit_sp_red = 0.5 * (u1 * du2 - du1 * u2) / (r * r)
+            w_ex_ps_red = 0.5 * (u2 * du1 - u1 * du2 - 2.0 * u1 * u2 / r) / (r * r)
+            w_omit_ps_red = 0.5 * (u2 * du1 - u1 * du2) / (r * r)
+            i_ex_sp += w * wt * w_ex_sp_red
+            i_omit_sp += w * wt * w_omit_sp_red
+            i_ex_ps += w * wt * w_ex_ps_red
+            i_omit_ps += w * wt * w_omit_ps_red
         norm *= dr / 3.0
-        i_ex *= dr / 3.0
-        i_bug *= dr / 3.0
+        i_ex_sp *= dr / 3.0
+        i_omit_sp *= dr / 3.0
+        i_ex_ps *= dr / 3.0
+        i_omit_ps *= dr / 3.0
         rows.append({
             "R_a0": R,
             "gaussian_norm": norm,
-            "w_exact_sym": i_ex,
-            "w_solvepy_bug": i_bug,
-            "ratio_bug_over_exact": i_bug / i_ex,
+            "w_exact_sp_sym": i_ex_sp,
+            "w_solvepy_omit_sp": i_omit_sp,
+            "ratio_omit_over_exact": i_omit_sp / i_ex_sp,
+            "w_exact_ps_sym": i_ex_ps,
+            "w_omit_ps": i_omit_ps,
+            "ratio_ps_omit_over_exact": i_omit_ps / i_ex_ps,
         })
 
     # One-sided np.gradient boundary error demonstration at r_0 = h for u_p(r) = c r^2
@@ -654,9 +675,20 @@ def hydrogen_weak_bug_audit():
     # Exact analytic Hydrogen 2s-2p dipole <2s | r | 2p> = -3 sqrt(3)
     exact_2s_2p = -3.0 * math.sqrt(3.0)
     return {
-        "exact_contact_sym_limit": exact_contact_sym,
-        "solvepy_bug_contact_limit": bug_contact,
-        "analytic_ratio_bug_over_exact": bug_contact / exact_contact_sym,
+        "exact_contact_sp_sym_limit": exact_contact_sp_sym,
+        "solvepy_omit_contact_sp_limit": omit_contact_sp,
+        "analytic_ratio_omit_over_exact": omit_contact_sp / exact_contact_sp_sym,
+        "exact_contact_ps_sym_limit": exact_contact_ps_sym,
+        "omit_contact_ps_limit": omit_contact_ps,
+        "analytic_ratio_ps_omit_over_exact": omit_contact_ps / exact_contact_ps_sym,
+        "conjugation_sign_sp_over_ps": exact_contact_sp_sym / exact_contact_ps_sym,
+        "solvepy_line45_code": "return .5*((rho*u)@np.gradient(p,h,axis=0)-(rho*np.gradient(u,h))@p)",
+        "solvepy_line45_note": (
+            "Omitting the +-2 u_s u_p / r term alone yields ratio +1/3 (factor-of-3 underestimate, "
+            "no sign flip) in either operator ordering. solve.py line 45 uses the s->p ordering "
+            "u_s u_p' - u_s' u_p, opposite in overall sign to the p->s ordering u_p u_s' - u_s u_p' "
+            "solely by Hermitian conjugation <s|rho gamma_5|p> = -<p|rho gamma_5|s>."
+        ),
         "gaussian_width_convergence": rows,
         "r0_h_onesided_grad_ratio_for_p_state": du_onesided_ratio,
         "r0_h_dirichlet_grad_ratio_for_p_state": du_dirichlet_ratio,
@@ -777,16 +809,23 @@ def compute_all(archive_summary_path=None):
     yb1_info["H"] = H_yb1
     yb1_info["d"] = 1.30
 
-    # 6. Exact Dirac-Sternheimer (zero truncation) vs auto-bracketed Sum-Over-States (2p..14p)
+    # 6. Exact Dirac-Sternheimer (zero truncation) vs auto-bracketed Sum-Over-States (2p..10p)
     dP_st, dQ_st, w_spread, ode_res, i_nuc = sternheimer_weak(
         r_h, V_yb2, dt, N, +1, e6s, P6s, Q6s, iso_data[174]["rho_3d"]
     )
     amp_stern = simpson_r_dipole(r_h, dt, N, P5d, Q5d, dP_st, dQ_st)
-    # Reduced amplitude factor <5d_{3/2}||C^1||6p_{1/2}> = -sqrt(4/3) and m=1/2 z-component sqrt(2/15)
+    # Reduced amplitude factor |<5d_{3/2}||C^1||6p_{1/2}>| = sqrt(4/3) = 2/sqrt(3).
+    # m = 1/2 z-component angular factor |<d_{3/2}, 1/2|cos(theta)|p_{1/2}, 1/2>| = sqrt(2)/3
+    # (equivalently |<d_{3/2}||C^1||p_{1/2}> * (-1)^{3/2-1/2} * 3j(3/2, 1, 1/2; -1/2, 0, 1/2)|
+    #  = sqrt(4/3) / sqrt(6) = sqrt(2)/3).
+    ang_factor_mhalf = math.sqrt(2.0) / 3.0
+    tj_mhalf_abs = 1.0 / math.sqrt(6.0)
     epv_unit_factor = (GF_AU / (2.0 * math.sqrt(2.0))) * 104.0 / 1.0e-11
     epv_radial_1e11 = abs(amp_stern) * epv_unit_factor
     epv_reduced_1e11 = epv_radial_1e11 * math.sqrt(4.0 / 3.0)
-    epv_mhalf_1e11 = epv_radial_1e11 * math.sqrt(2.0 / 15.0)
+    epv_mhalf_1e11 = epv_radial_1e11 * ang_factor_mhalf
+    # GSZ reduced E1 matrix element |<6s_{1/2}||r||6p_{1/2}>| (|<p_{1/2}||C^1||s_{1/2}>| = sqrt(2/3))
+    red_e1_6s_6p = abs(simpson_r_dipole(r_h, dt, N, P6s, Q6s, P6p1, Q6p1)) * math.sqrt(2.0 / 3.0)
 
     # Reciprocity / Hermiticity cross-check using right-hand-side Sternheimer evaluated at E = e6s
     # Note: for the exact operator <5d|r|(E_6s - H_D)^{-1} rho gamma_5|6s>, compare grid refinement N=800 vs N=1200!
@@ -983,7 +1022,7 @@ def compute_all(archive_summary_path=None):
         "skin_0.05fm_QW_pct": 0.05 * abs(slope_pct_per_fm),
     }
 
-    # Include compact archive summary digest if present
+    # Include compact archive summary digest + verified global stats if present
     arch = None
     if archive_summary_path and os.path.exists(archive_summary_path):
         raw = open(archive_summary_path, "rb").read()
@@ -993,6 +1032,7 @@ def compute_all(archive_summary_path=None):
             "solve_py_sha256": ad["solve_py_sha256"],
             "solve_py_bytes": ad["solve_py_bytes"],
             "n_shards": ad["n_shards"],
+            "global_stats": ad["global_stats"],
             "task7_k11_ea_Ha": ad["shards"][7]["reps"]["0"]["ea"],
             "task7_k11_eb_Ha": ad["shards"][7]["reps"]["0"]["eb"],
             "task7_k20_ea_Ha": ad["shards"][7]["reps"]["63"]["ea"],
@@ -1001,6 +1041,58 @@ def compute_all(archive_summary_path=None):
             "task7_j192_sum_h006_to_00075": [ad["shards"][t]["reps"]["192"]["sum32"] for t in [4, 5, 6, 7]],
             "all_shards_max_abs_second": max(s["max_abs_second"] for s in ad["shards"]),
         }
+
+    # Comparison of corrected Yb II 6s_{1/2} -> 5d_{3/2} (m = 1/2) amplitude with published values
+    # in common units of 10^{-11} i |e| a_0 (-Q_W / N).
+    # Note: arXiv:1104.0086 quotes 0.62(20) x 10^{-12} Q_W i e a_0 (z-component), converting via
+    # |x| = 0.1 * c * N to 6.26(2.02) for 171Yb+ (N=101) and 6.45(2.08) for 174Yb+ (N=104).
+    lit_sahoo_ccsd_t = 8.4702
+    lit_sahoo_df = 6.5311
+    lit_mani_prcc = 7.626
+    lit_mani_df = 7.002
+    lit_df_coeff = 0.62
+    lit_df_err = 0.20
+    lit_df_171 = 0.1 * lit_df_coeff * 101.0
+    lit_df_171_err = 0.1 * lit_df_err * 101.0
+    lit_df_174 = 0.1 * lit_df_coeff * 104.0
+    lit_df_174_err = 0.1 * lit_df_err * 104.0
+    lit_yb_plus = {
+        "units": "10^-11 i |e| a_0 (-Q_W / N)",
+        "this_work_YbII_174_mhalf": epv_mhalf_1e11,
+        "this_work_5p1_2_mhalf": sos_terms[3]["term"] * epv_unit_factor * ang_factor_mhalf,
+        "this_work_6p1_2_mhalf": sos_terms[4]["term"] * epv_unit_factor * ang_factor_mhalf,
+        "Sahoo_Das_2011_arXiv_1107_1288": {
+            "isotope": "171Yb+ (N=101)",
+            "DF": lit_sahoo_df,
+            "DF_core": 0.6441,
+            "DF_vir": 5.8870,
+            "CCSD": 8.5126,
+            "CCSD_T": lit_sahoo_ccsd_t,
+            "lo_CCSDvT": 8.4704,
+            "rel_diff_this_vs_CCSD_T_pct": 100.0 * (epv_mhalf_1e11 - lit_sahoo_ccsd_t) / lit_sahoo_ccsd_t,
+            "rel_diff_this_vs_DF_pct": 100.0 * (epv_mhalf_1e11 - lit_sahoo_df) / lit_sahoo_df,
+        },
+        "Mani_2012_arXiv_1211_0335": {
+            "isotope": "171Yb+ (N=101)",
+            "DF": lit_mani_df,
+            "PRCC": lit_mani_prcc,
+            "rel_diff_this_vs_PRCC_pct": 100.0 * (epv_mhalf_1e11 - lit_mani_prcc) / lit_mani_prcc,
+            "rel_diff_this_vs_DF_pct": 100.0 * (epv_mhalf_1e11 - lit_mani_df) / lit_mani_df,
+        },
+        "Dzuba_Flambaum_2011_arXiv_1104_0086": {
+            "coeff_1e12_QW": lit_df_coeff,
+            "err_1e12_QW": lit_df_err,
+            "conv_171Yb_plus_N101": lit_df_171,
+            "conv_171Yb_plus_err": lit_df_171_err,
+            "rel_diff_this_vs_171_pct": 100.0 * (epv_mhalf_1e11 - lit_df_171) / lit_df_171,
+            "pull_vs_171_sigma": (epv_mhalf_1e11 - lit_df_171) / lit_df_171_err,
+            "conv_174Yb_plus_N104": lit_df_174,
+            "conv_174Yb_plus_err": lit_df_174_err,
+            "rel_diff_this_vs_174_pct": 100.0 * (epv_mhalf_1e11 - lit_df_174) / lit_df_174,
+            "pull_vs_174_sigma": (epv_mhalf_1e11 - lit_df_174) / lit_df_174_err,
+        },
+        "nuclear_size_offset_171_vs_174_pct_approx": 0.1,
+    }
 
     return {
         "problem": "PC-001828",
@@ -1034,9 +1126,15 @@ def compute_all(archive_summary_path=None):
         },
         "sternheimer_yb2_174": {
             "radial_amplitude_GF_QW_unit": amp_stern,
+            "angular_factor_d32_p12_mhalf": ang_factor_mhalf,
+            "reduced_to_mhalf_3j_abs": tj_mhalf_abs,
             "E_PV_radial_1e11_i_ea0_minusQW_over_N": epv_radial_1e11,
             "E_PV_reduced_1e11_i_ea0_minusQW_over_N": epv_reduced_1e11,
             "E_PV_mhalf_1e11_i_ea0_minusQW_over_N": epv_mhalf_1e11,
+            "reduced_E1_6s12_6p12_a0": red_e1_6s_6p,
+            "reduced_E1_5d32_6p12_a0": abs(sos_terms[4]["dip_5d_p"]) * math.sqrt(4.0 / 3.0),
+            "dE_6p12_6s12_cm1": (e6p1 - e6s) * HA_TO_CM1,
+            "literature_comparison_Yb_plus": lit_yb_plus,
             "wronskian_rel_spread": w_spread,
             "outer_ode_max_rel_residual": ode_res,
             "i_nuc": i_nuc,
